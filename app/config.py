@@ -26,9 +26,7 @@ class Settings(BaseSettings):
     SUPABASE_SERVICE_ROLE_KEY: str = Field(..., description="Supabase 服务角色密钥")
     SUPABASE_JWT_SECRET: str = Field(..., description="Supabase JWT 密钥")
     
-    # 数据库配置
-    DATABASE_URL: str = Field(..., description="PostgreSQL 数据库连接字符串")
-    
+
     # Redis 配置
     REDIS_HOST: str = "localhost"
     REDIS_PORT: int = 6379
@@ -54,14 +52,22 @@ class Settings(BaseSettings):
             return self.REDIS_URL
         
         if self.REDIS_PASSWORD:
-            return f"redis://:{self.REDIS_PASSWORD}@{self.REDIS_HOST}:{self.REDIS_PORT}/{self.REDIS_DB}"
+            return (
+                f"redis://:{self.REDIS_PASSWORD}@"
+                f"{self.REDIS_HOST}:{self.REDIS_PORT}/{self.REDIS_DB}"
+            )
         else:
-            return f"redis://{self.REDIS_HOST}:{self.REDIS_PORT}/{self.REDIS_DB}"
+            return (
+                f"redis://{self.REDIS_HOST}:"
+                f"{self.REDIS_PORT}/{self.REDIS_DB}"
+            )
     
     class Config:
         env_file = ".env"
         env_file_encoding = "utf-8"
         case_sensitive = True
+        # 允许额外的环境变量（忽略不再使用的数据库配置字段）
+        extra = "ignore"
 
 
 # 全局配置实例

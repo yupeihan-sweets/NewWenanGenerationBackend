@@ -4,8 +4,8 @@ uvicorn[standard]>=0.32.0
 python-multipart>=0.0.12
 
 # 数据库相关
-asyncpg>=0.30.0
-# 注意：我们使用 asyncpg 作为主要驱动，不需要 psycopg2-binary
+supabase>=2.0.0  # Supabase Python 客户端库
+postgrest>=0.13.0  # PostgREST 客户端（Supabase 依赖）
 
 # Redis 相关
 redis>=5.2.0

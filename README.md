@@ -57,21 +57,7 @@ REDIS_PORT=6379
 - `SUPABASE_SETUP.md` - Supabase 配置指南
 - `JWT_SECRET_EXPLANATION.md` - JWT Secret 说明
 
-### 3. 测试连接
-
-#### 方式一：使用测试脚本（推荐）
-
-```bash
-python test_connection.py
-```
-
-这会测试：
-- ✅ 配置加载
-- ✅ 数据库连接
-- ✅ Redis 连接（可选）
-- ✅ JWT 配置
-
-#### 方式二：启动应用并访问健康检查
+### 3. 启动应用
 
 ```bash
 # 启动应用
@@ -93,16 +79,14 @@ uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
 uvicorn app.main:app --host 0.0.0.0 --port 8000
 ```
 
-## 测试端点
+## API 端点
 
-应用启动后，可以访问以下测试端点：
+应用启动后，可以访问以下端点：
 
 - `GET /` - 根路径，返回应用信息
 - `GET /health` - 健康检查（数据库、Redis 状态）
-- `GET /test/database` - 测试数据库连接
-- `GET /test/redis` - 测试 Redis 连接
-- `GET /test/config` - 查看配置信息
-- `GET /test/auth` - 测试 JWT 配置
+- `GET /docs` - Swagger API 文档
+- `GET /redoc` - ReDoc API 文档
 
 ## 项目结构
 
@@ -122,7 +106,6 @@ NewWenanGenerationBackend/
 ├── requirements.txt
 ├── .env                     # 环境变量（不提交到 Git）
 ├── .env.example             # 环境变量模板
-└── test_connection.py       # 连接测试脚本
 ```
 
 ## 开发指南
@@ -136,7 +119,7 @@ NewWenanGenerationBackend/
 ### 开发流程
 
 1. **配置环境变量**：复制 `.env.example` 为 `.env` 并填写配置
-2. **测试连接**：运行 `python test_connection.py` 验证配置
+2. **启动应用**：运行 `uvicorn app.main:app --reload` 启动应用
 3. **启动应用**：运行 `uvicorn app.main:app --reload`
 4. **访问 API**：打开 http://localhost:8000/docs 查看 API 文档
 
@@ -315,7 +298,7 @@ NewWenanGenerationBackend/
 
 1. **配置环境变量**：复制 `.env.example` 为 `.env` 并填写配置
 2. **安装依赖**：`pip install -r requirements.txt`
-3. **测试连接**：运行 `python test_connection.py` 验证配置
+3. **启动应用**：运行 `uvicorn app.main:app --reload` 启动应用
 4. **启动应用**：运行 `./start_server.sh` 或 `uvicorn app.main:app --reload`
 5. **访问 API 文档**：打开 http://localhost:8000/docs
 
@@ -358,7 +341,6 @@ Redis 是可选的，如果连接失败，应用会自动降级到数据库查�
 - `SUPABASE_SETUP.md` - Supabase 配置指南
 - `UPSTASH_REDIS_SETUP.md` - Upstash Redis 配置指南
 - `JWT_SECRET_EXPLANATION.md` - JWT Secret 说明
-- `TEST_RESULTS.md` - 测试结果
 
 ## 下一步
 

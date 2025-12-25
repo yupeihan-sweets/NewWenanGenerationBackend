@@ -101,7 +101,7 @@ async def load_configs_to_redis():
     try:
         scenarios = await db.fetch(
             """
-            SELECT id, title, icon, description as desc, generator_path as generatorPath, sort_order
+            SELECT id, title, icon, description, generator_path, sort_order
             FROM scenarios
             ORDER BY sort_order ASC
             """
@@ -110,10 +110,10 @@ async def load_configs_to_redis():
         if scenarios:
             scenarios_list = [
                 {
-                    "title": row["title"],
-                    "icon": row["icon"],
-                    "desc": row["desc"],
-                    "generatorPath": row["generatorpath"]
+                    "title": row.get("title"),
+                    "icon": row.get("icon"),
+                    "desc": row.get("description"),  # 使用原始字段名
+                    "generatorPath": row.get("generator_path")  # 使用原始字段名
                 }
                 for row in scenarios
             ]

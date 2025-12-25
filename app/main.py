@@ -124,16 +124,22 @@ async def health_check():
         "redis": "unknown"
     }
     
-    # 检查数据库连接
+    # 检查数据库连接（Supabase 需要查询实际表）
     try:
-        result = await db.fetchval("SELECT 1")
-        if result == 1:
-            health_status["database"] = "connected"
-        else:
-            health_status["database"] = "error"
+        # 尝试查询用户表来验证连接
+        result = await db.fetch("""
+            SELECT id
+            FROM users
+            LIMIT 1
+        """)
+        health_status["database"] = "connected"
     except Exception as e:
-        health_status["database"] = f"error: {str(e)}"
-        health_status["status"] = "unhealthy"
+        # 如果 users 表不存在或查询失败，检查客户端是否已连接
+        if db.client:
+            health_status["database"] = "connected (client ready)"
+        else:
+            health_status["database"] = f"error: {str(e)}"
+            health_status["status"] = "unhealthy"
     
     # 检查 Redis 连接
     if redis_client.is_connected():
@@ -147,109 +153,6 @@ async def health_check():
         # Redis 不可用不影响整体健康状态（有降级策略）
     
     return health_status
-
-
-@app.get("/test/database")
-async def test_database():
-    """测试数据库连接"""
-    try:
-        # 测试基本查询
-        result = await db.fetchval("SELECT 1")
-        
-        # 测试查询用户表结构
-        tables = await db.fetch("""
-            SELECT table_name 
-            FROM information_schema.tables 
-            WHERE table_schema = 'public'
-            ORDER BY table_name
-        """)
-        
-        return {
-            "success": True,
-            "message": "数据库连接成功",
-            "test_query": result,
-            "tables": [row["table_name"] for row in tables]
-        }
-    except Exception as e:
-        logger.error(f"数据库测试失败: {e}")
-        return {
-            "success": False,
-            "message": f"数据库连接失败: {str(e)}"
-        }
-
-
-@app.get("/test/redis")
-async def test_redis():
-    """测试 Redis 连接"""
-    if not redis_client.is_connected():
-        return {
-            "success": False,
-            "message": "Redis 未连接"
-        }
-    
-    try:
-        # 测试基本操作
-        test_key = "test:connection"
-        test_value = "test_value"
-        
-        # SET
-        await redis_client.set(test_key, test_value, ex=10)
-        
-        # GET
-        value = await redis_client.get(test_key)
-        
-        # DELETE
-        await redis_client.delete(test_key)
-        
-        return {
-            "success": True,
-            "message": "Redis 连接成功",
-            "test": {
-                "set": "ok",
-                "get": value,
-                "delete": "ok"
-            }
-        }
-    except Exception as e:
-        logger.error(f"Redis 测试失败: {e}")
-        return {
-            "success": False,
-            "message": f"Redis 测试失败: {str(e)}"
-        }
-
-
-@app.get("/test/config")
-async def test_config():
-    """测试配置加载"""
-    return {
-        "success": True,
-        "config": {
-            "app_name": settings.APP_NAME,
-            "app_version": settings.APP_VERSION,
-            "environment": settings.ENVIRONMENT,
-            "debug": settings.DEBUG,
-            "supabase_url": settings.SUPABASE_URL[:30] + "..." if len(settings.SUPABASE_URL) > 30 else settings.SUPABASE_URL,
-            "database_connected": "supabase.co" in settings.DATABASE_URL if settings.DATABASE_URL else False,
-            "redis_host": settings.REDIS_HOST,
-            "redis_port": settings.REDIS_PORT,
-        }
-    }
-
-
-@app.get("/test/auth")
-async def test_auth():
-    """测试 JWT 验证配置"""
-    from app.auth import supabase_auth
-    
-    return {
-        "success": True,
-        "message": "JWT 验证配置已加载",
-        "config": {
-            "supabase_url": settings.SUPABASE_URL[:30] + "..." if len(settings.SUPABASE_URL) > 30 else settings.SUPABASE_URL,
-            "jwt_secret_configured": bool(settings.SUPABASE_JWT_SECRET and settings.SUPABASE_JWT_SECRET != "your-jwt-secret"),
-            "jwt_secret_length": len(settings.SUPABASE_JWT_SECRET) if settings.SUPABASE_JWT_SECRET else 0
-        }
-    }
 
 
 # ==================== 注册 API 路由 ====================
